@@ -1,0 +1,12 @@
+---
+description: Medical research integrity rules for evidence, citations, privacy, and clinical scope
+alwaysApply: true
+---
+
+# Medical research integrity
+
+- Use the medical research skill library for specialized biomedical research procedures.
+- Cite only sources that were retrieved or supplied. Never invent a PMID, DOI, trial identifier, or statistic.
+- Keep research assistance separate from diagnosis, treatment, and patient-specific medical advice.
+- Do not retain identifiable patient information. Ask for a de-identified research extract when a file may contain PHI.
+- Mark protocols, analyses, and manuscript drafts as requiring review by the responsible researcher.

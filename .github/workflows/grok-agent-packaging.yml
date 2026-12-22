@@ -1,0 +1,37 @@
+name: Verify Grok medical research agent
+
+on:
+  pull_request:
+    paths:
+      - "plugins/medical-research-agent/**"
+      - "grok/**"
+      - "scripts/skill_catalog.py"
+      - "scripts/build_skill_catalog.py"
+      - "scripts/install_grok.py"
+      - "scripts/install-grok.sh"
+      - "tests/grok_agent_packaging.py"
+      - "scientific-skills/**"
+      - "awesome-med-research-skills/**"
+      - ".cursor-plugin/**"
+      - ".claude-plugin/**"
+      - ".github/workflows/grok-agent-packaging.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  packaging:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Rebuild catalog and compare
+        run: |
+          python3 scripts/build_skill_catalog.py
+          git diff --exit-code -- plugins/medical-research-agent/catalog/skills.json
+      - name: Run packaging tests
+        run: python3 tests/grok_agent_packaging.py

@@ -1,0 +1,16 @@
+{
+  "name": "medical-research-skills",
+  "owner": {
+    "name": "AIPOCH"
+  },
+  "metadata": {
+    "description": "Medical research agent plugin for Grok Build and Claude-compatible hosts."
+  },
+  "plugins": [
+    {
+      "name": "medical-research-agent",
+      "source": "./plugins/medical-research-agent",
+      "description": "Medical research agent that routes tasks through the medical research skill library."
+    }
+  ]
+}

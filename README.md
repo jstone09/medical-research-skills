@@ -8,6 +8,8 @@
 
 A curated library of 550+ medical research agent skills created by [AIPOCH](https://www.aipoch.com), designed to work with **Claude Code, Codex**, and other `SKILL.md`-compatible agent platforms. It supports the research workflow across four core areas: Evidence Insights, Protocol Design, Data Analysis, and Academic Writing. Built exclusively for medical and biomedical researchers.
 
+A packaged **medical research agent** for **Grok**, **Grok Bot**, and **Grok Build** is included. The agent searches this library, opens the matching skill, and follows it. Setup instructions are in [docs/GROK.md](./docs/GROK.md).
+
 [**AIPOCH Open-Science**](https://github.com/aipoch/open-science), AIPOCH's open-source AI research workbench, includes a selection of the skills from this library for use within its research workspace.
 
 Every skill in this library is reviewed and evaluated through [**MedSkillAudit**](https://www.aipoch.com/benchmark) — A Domain-Specific Audit Framework for Medical Research Agent Skills — before going live. Equip your AI agent with AIPOCH medical research skills, and turn it into a capable medical research assistant.
@@ -128,7 +130,21 @@ The operational layer of a medical research lab — from reagent tracking and fi
 
 ## 🚀 How to Start?
 
-Use this library with **Claude Code**, **Codex**, or another agent platform that supports `SKILL.md` skills.
+Use this library with **Claude Code**, **Codex**, **Grok**, **Grok Bot**, **Grok Build**, or another agent platform that supports `SKILL.md` skills.
+
+### Grok, Grok Bot, and Grok Build
+
+```bash
+git clone https://github.com/jstone09/medical-research-skills.git
+cd medical-research-skills
+bash scripts/install-grok.sh --target grok-build
+```
+
+- **Grok Build:** the command above installs the medical research agent, router skills, and the full skill library. Start a new session and ask for the medical research agent.
+- **Grok Bot:** create a Bot and send the setup message in [`grok/bot/SETUP.md`](./grok/bot/SETUP.md).
+- **Grok:** follow [`grok/chat/SETUP.md`](./grok/chat/SETUP.md) to create the custom agent and paste the compact research skills.
+
+Details: [docs/GROK.md](./docs/GROK.md).
 
 1. Browse the [`scientific-skills`](./scientific-skills) and [`awesome-med-research-skills`](./awesome-med-research-skills) directories to choose a skill.
 2. Download the selected skill folder, or clone this repository with Git:

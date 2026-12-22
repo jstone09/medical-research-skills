@@ -1,0 +1,9 @@
+{
+  "name": "medical-research-agent",
+  "version": "1.0.0",
+  "description": "Portable medical research agent skills for Grok Bot and Grok Build.",
+  "author": {
+    "name": "AIPOCH"
+  },
+  "license": "MIT"
+}

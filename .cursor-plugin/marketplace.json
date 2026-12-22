@@ -1,0 +1,21 @@
+{
+  "name": "medical-research-skills",
+  "owner": {
+    "name": "AIPOCH"
+  },
+  "metadata": {
+    "description": "Medical research agent and skill library for Grok, Grok Bot, and Grok Build.",
+    "version": "1.0.0",
+    "pluginRoot": "plugins"
+  },
+  "plugins": [
+    {
+      "name": "medical-research-agent",
+      "source": "medical-research-agent",
+      "description": "Medical research agent that routes tasks through the medical research skill library.",
+      "version": "1.0.0",
+      "category": "research",
+      "keywords": ["medical-research", "pubmed", "protocol", "manuscript"]
+    }
+  ]
+}
