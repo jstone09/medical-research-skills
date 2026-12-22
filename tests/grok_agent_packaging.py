@@ -112,6 +112,51 @@ class GrokAgentPackagingTest(unittest.TestCase):
             )
             self.assertTrue((home / "medical-research-agent/grok-chat/AGENT.md").is_file())
 
+    def test_dry_run_does_not_rewrite_catalog(self) -> None:
+        catalog = ROOT / "plugins/medical-research-agent/catalog/skills.json"
+        before = catalog.read_bytes()
+        with tempfile.TemporaryDirectory() as tmp:
+            subprocess.run(
+                [
+                    sys.executable,
+                    str(ROOT / "scripts/install_grok.py"),
+                    "--target",
+                    "grok-build",
+                    "--home",
+                    tmp,
+                    "--skip-library-skills",
+                    "--dry-run",
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+        self.assertEqual(catalog.read_bytes(), before)
+
+    def test_library_copy_refuses_unrelated_directory(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            unrelated = home / "medical-research-skills"
+            unrelated.mkdir()
+            kept = unrelated / "notes.txt"
+            kept.write_text("keep me\n", encoding="utf-8")
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    str(ROOT / "scripts/install_grok.py"),
+                    "--target",
+                    "grok-bot",
+                    "--home",
+                    str(home),
+                    "--skip-library-skills",
+                ],
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertTrue(kept.is_file())
+            self.assertIn("Refusing to delete", result.stderr + result.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -9,10 +9,11 @@ import shutil
 import sys
 from pathlib import Path
 
-from skill_catalog import SKIP_DIR_NAMES, build_catalog, repo_root, write_catalog
+from skill_catalog import SKIP_DIR_NAMES, build_catalog, load_catalog, repo_root, write_catalog
 
 PLUGIN_NAME = "medical-research-agent"
 AGENT_FILE = "medical-research-agent.md"
+LIBRARY_MARKER = ".medical-research-skills-install"
 
 
 def log(message: str) -> None:
@@ -114,22 +115,60 @@ def write_runtime_files(home: Path, root: Path, catalog_path: Path, dry_run: boo
         (directory / "config.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
 
 
-def copy_library(root: Path, destination: Path, dry_run: bool) -> None:
-    if destination.resolve() == root.resolve():
-        log(f"  library already at {destination}")
+def _is_relative_to(path: Path, parent: Path) -> bool:
+    try:
+        path.relative_to(parent)
+        return True
+    except ValueError:
+        return False
+
+
+def library_destination_error(root: Path, destination: Path) -> str | None:
+    source = root.resolve()
+    target = destination.expanduser().resolve()
+    if target == source:
+        return None
+    if _is_relative_to(target, source) or _is_relative_to(source, target):
+        return f"Refusing to copy the library onto an overlapping path: {target}"
+    if not target.exists():
+        return None
+    if not target.is_dir():
+        return f"Refusing to replace a non-directory library destination: {target}"
+    marker = target / LIBRARY_MARKER
+    looks_like_library = (target / "scientific-skills").is_dir() and (target / "plugins" / PLUGIN_NAME).is_dir()
+    if marker.is_file() or looks_like_library:
+        return None
+    return (
+        f"Refusing to delete existing directory {target}. "
+        "Choose an empty path, or a previous medical research skills install."
+    )
+
+
+def copy_library(root: Path, destination: Path, dry_run: bool, force: bool) -> None:
+    problem = library_destination_error(root, destination)
+    if problem:
+        raise SystemExit(problem)
+    source = root.resolve()
+    target = destination.expanduser().resolve()
+    if target == source:
+        log(f"  library already at {target}")
+        return
+    if target.exists() and not force:
+        log(f"  library already installed at {target}; pass --force to replace it")
         return
     if dry_run:
-        log(f"  [dry-run] library {root} -> {destination}")
+        log(f"  [dry-run] library {source} -> {target}")
         return
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    if destination.exists():
-        shutil.rmtree(destination)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if target.exists():
+        shutil.rmtree(target)
     shutil.copytree(
-        root,
-        destination,
+        source,
+        target,
         ignore=shutil.ignore_patterns(".git", *SKIP_DIR_NAMES, "*.pyc"),
     )
-    log(f"  library: {destination}")
+    (target / LIBRARY_MARKER).write_text("medical-research-skills\n", encoding="utf-8")
+    log(f"  library: {target}")
 
 
 def destinations_for(target: str, home: Path, project: Path | None) -> dict[str, list[Path]]:
@@ -215,7 +254,10 @@ def main() -> None:
     args = parse_args()
     root = repo_root()
     catalog_path = root / "plugins" / PLUGIN_NAME / "catalog" / "skills.json"
-    catalog = write_catalog(catalog_path, root)
+    if args.dry_run:
+        catalog = load_catalog(catalog_path) if catalog_path.is_file() else build_catalog(root)
+    else:
+        catalog = write_catalog(catalog_path, root)
     home = args.home.expanduser()
     project = args.project.expanduser().resolve() if args.project else None
     target = "grok" if args.target == "grok" else args.target
@@ -228,12 +270,12 @@ def main() -> None:
 
     paths = destinations_for(target if target != "all" else "all", home, project)
     if args.library_dest:
-        copy_library(root, args.library_dest.expanduser(), args.dry_run)
+        copy_library(root, args.library_dest.expanduser(), args.dry_run, args.force)
 
     if target in {"grok-bot", "all"}:
         bot_library = args.library_dest.expanduser() if args.library_dest else home / "medical-research-skills"
         if not args.library_dest:
-            copy_library(root, bot_library, args.dry_run)
+            copy_library(root, bot_library, args.dry_run, args.force)
         setup = root / "grok" / "bot" / "SETUP.md"
         if not args.dry_run:
             out = home / "medical-research-agent"

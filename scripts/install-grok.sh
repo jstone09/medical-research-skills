@@ -6,5 +6,13 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
-python3 scripts/build_skill_catalog.py
+dry_run=false
+for arg in "$@"; do
+  if [[ "$arg" == "--dry-run" ]]; then
+    dry_run=true
+  fi
+done
+if [[ "$dry_run" == false ]]; then
+  python3 scripts/build_skill_catalog.py
+fi
 python3 scripts/install_grok.py "$@"
