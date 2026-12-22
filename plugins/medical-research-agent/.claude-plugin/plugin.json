@@ -1,0 +1,9 @@
+{
+  "name": "medical-research-agent",
+  "version": "1.0.0",
+  "description": "Medical research agent and skill router for Grok Build, Claude Code, and compatible agent hosts.",
+  "author": {
+    "name": "AIPOCH"
+  },
+  "license": "MIT"
+}

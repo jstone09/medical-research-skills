@@ -1,0 +1,22 @@
+{
+  "name": "medical-research-agent",
+  "displayName": "Medical Research Agent",
+  "version": "1.0.0",
+  "description": "Medical research agent for Grok Build. Routes evidence review, protocol design, data analysis, and manuscript work through the medical research skill library.",
+  "author": {
+    "name": "AIPOCH"
+  },
+  "license": "MIT",
+  "keywords": [
+    "medical-research",
+    "pubmed",
+    "protocol",
+    "systematic-review",
+    "bioinformatics"
+  ],
+  "logo": "assets/logo.svg",
+  "skills": "./skills/",
+  "agents": "./agents/",
+  "rules": "./rules/",
+  "commands": "./commands/"
+}
